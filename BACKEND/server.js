@@ -4,6 +4,8 @@ const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
 const connectDB = require('./config/database');
+const chatRouter = require('./routes/chat.js')
+
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -23,6 +25,9 @@ app.use(cors());
 app.use(limiter);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use("/api", chatRouter);
+
+console.log(process.env.OPENAI_API_KEY); // test if key prints
 
 // Routes (for tickets)
 app.use('/api', require('./routes/tickets'));
