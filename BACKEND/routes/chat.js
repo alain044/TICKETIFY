@@ -3,25 +3,34 @@ const OpenAI = require("openai");
 require("dotenv").config();
 
 const router = express.Router();
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const openai = new OpenAI({
+  apiKey: process.env.OPENAI_API_KEY,
+});
 
 router.post("/chat", async (req, res) => {
-  const { message } = req.body;
-  res.json({ reply: `You asked: "${message}" — OpenAI quota exceeded.` });
   try {
-    const response = await openai.chat.completions.create({
-  model: "gpt-3.5-turbo",
-  messages: [
-    { role: "system", content: "You are a helpful assistant." },
-    { role: "user", content: message },
-  ],
-});
-    res.json({ reply: response.choices[0].message.content });
-  } catch (err) {
-    console.error("OpenAI API error:", err);
-    res.status(500).json({ reply: "Error from OpenAI API" });
-  }
-});
+    const { message } = req.body;
 
+    if (!message) {
+      return res.status(400).json({ reply: "Message is required" });
+    }
+
+    const response = await openai.responses.create({
+      model: "gpt-4.1-mini",
+      input: message,
+    });
+
+    res.json({
+      reply: response.output_text,
+    });
+
+  }catch (err) {
+  console.error("FULL OpenAI error:", err.response?.data || err.message);
+  res.status(500).json({
+    reply: err.response?.data?.error?.message || err.message
+  });
+}
+})
+console.log("API KEY LOADED:", process.env.OPENAI_API_KEY ? "YES" : "NO");
 
 module.exports = router;
